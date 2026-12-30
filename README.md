@@ -1,25 +1,25 @@
-# System Design — three mini-projects
+# System design demos
 
-The assignment teaches core system-design building blocks by implementing them,
-not just reading about them. Three small, **working, tested** Python services:
+Three building blocks of large websites, each as a small Python service you can
+run and read: a URL shortener, a rate limiter and a load balancer.
 
 ```
-system-design/
-├── url_shortener.py           # Task 1 — URL shortener (Base62 + redirect)
-├── rate_limiter.py            # Task 2 — 5 requests / minute / user
+system-design-demos/
+├── url_shortener.py           # URL shortener (Base62 + redirect)
+├── rate_limiter.py            # Rate limiter: 5 requests / minute / user
 ├── load_balancer/
-│   ├── server.py              # Task 3 — a mock backend server
-│   └── balancer.py            # Task 3 — round-robin load balancer
+│   ├── server.py              # A mock backend server
+│   └── balancer.py            # Round-robin load balancer
 └── tests/test_system_design.py  # 10 tests, all passing
 ```
 
 ## Run the tests
 
 ```bash
-python tests/test_system_design.py        # or: python -m pytest system-design/tests -q
+python tests/test_system_design.py        # or: python -m pytest tests -q
 ```
 
-## Task 1 — URL Shortener Lite
+## URL shortener
 
 `POST /shorten` with `{"url": "..."}` returns a short id; `GET /<id>` 302-redirects
 to the original. Short ids come from **Base62 encoding** of an incrementing
@@ -28,11 +28,11 @@ in-memory dict (swap for SQLite to persist).
 
 ```bash
 python url_shortener.py      # port 5001
-curl -X POST localhost:5001/shorten -H 'Content-Type: application/json' -d '{"url":"https://tutedude.com"}'
-curl -i localhost:5001/1     # 302 -> https://tutedude.com
+curl -X POST localhost:5001/shorten -H 'Content-Type: application/json' -d '{"url":"https://example.com"}'
+curl -i localhost:5001/1     # 302 -> https://example.com
 ```
 
-## Task 2 — Rate Limiter Mini
+## Rate limiter
 
 `GET /data` is allowed **5 times per minute per user** (user from the `X-User`
 header). The 6th request in the window returns `429 Too Many Requests`. The
@@ -40,7 +40,7 @@ header). The 6th request in the window returns `429 Too Many Requests`. The
 than the window — a **sliding-window** limiter. The clock is injectable, so the
 tests check the window behaviour deterministically without real waiting.
 
-## Task 3 — Load Balancer Simulation
+## Load balancer
 
 Three mock servers each say "Hello from Server N!". The `RoundRobinBalancer`
 hands out backends in order (1, 2, 3, 1, 2, 3, …); the Flask proxy forwards each
@@ -64,4 +64,8 @@ curl localhost:5100/    # repeat — watch it rotate across the servers
   single point of failure — the core of horizontal scaling.
 
 Together they're a miniature of how real systems stay fast and reliable under
-load. Nothing here is submitted anywhere.
+load.
+
+## About this repo
+
+This is a worked project based on a Tutedude course, and I am still studying it. It is coursework, not original research, and nothing here was submitted to the course.

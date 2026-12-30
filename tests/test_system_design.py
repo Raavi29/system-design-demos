@@ -1,6 +1,6 @@
 """Tests for the three system-design mini-projects.
-Run:  python system-design/tests/test_system_design.py
-(or:  python -m pytest system-design/tests -q)"""
+Run:  python tests/test_system_design.py
+(or:  python -m pytest tests -q)"""
 import os
 import sys
 
@@ -22,8 +22,8 @@ def test_base62_roundtrip_values():
 
 def test_shortener_stores_and_resolves():
     s = URLShortener()
-    sid = s.shorten("https://tutedude.com")
-    assert s.resolve(sid) == "https://tutedude.com"
+    sid = s.shorten("https://example.com")
+    assert s.resolve(sid) == "https://example.com"
     assert s.resolve("nope") is None
 
 
