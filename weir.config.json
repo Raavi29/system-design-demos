@@ -1,0 +1,15 @@
+{
+  "routes": {
+    "notes": {
+      "prefix": "/notes",
+      "upstreams": [
+        "http://localhost:5001",
+        "http://localhost:5002",
+        "http://localhost:5003"
+      ]
+    }
+  },
+  "rate_limit": { "limit": 60, "window": 60 },
+  "health": { "fail_threshold": 1, "cooldown": 10 },
+  "upstream_timeout": 5
+}

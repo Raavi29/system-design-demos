@@ -1,0 +1,11 @@
+{
+  "routes": {
+    "notes": {
+      "prefix": "/notes",
+      "upstreams": ["http://notes1:5000", "http://notes2:5000", "http://notes3:5000"]
+    }
+  },
+  "rate_limit": { "limit": 60, "window": 60 },
+  "health": { "fail_threshold": 2, "cooldown": 10 },
+  "upstream_timeout": 5
+}

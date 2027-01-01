@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: weir-config
+data:
+  weir.config.json: |
+    {
+      "routes": { "notes": { "prefix": "/notes", "upstreams": ["http://notes:5000"] } },
+      "rate_limit": { "limit": 120, "window": 60 },
+      "health": { "fail_threshold": 2, "cooldown": 10 },
+      "upstream_timeout": 5
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weir
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: weir }
+  template:
+    metadata:
+      labels: { app: weir }
+    spec:
+      containers:
+        - name: weir
+          image: weir-gateway:latest
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: WEIR_CONFIG
+              value: /config/weir.config.json
+          volumeMounts:
+            - name: config
+              mountPath: /config
+          readinessProbe:
+            httpGet: { path: /_weir/health, port: 8080 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap: { name: weir-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: weir
+spec:
+  type: LoadBalancer
+  selector: { app: weir }
+  ports: [{ port: 80, targetPort: 8080 }]

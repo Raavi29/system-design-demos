@@ -1,0 +1,23 @@
+# One gateway in front of three notes backends.
+#   docker compose up --build
+#   curl localhost:8080/notes        # watch X-Upstream cycle notes1/2/3
+#   curl localhost:8080/_weir/health
+services:
+  gateway:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      - WEIR_CONFIG=/app/weir.config.json
+    volumes:
+      - ./deploy/compose.config.json:/app/weir.config.json:ro
+    depends_on: [notes1, notes2, notes3]
+
+  notes1:
+    build: ./upstream
+    environment: [INSTANCE_NAME=notes1]
+  notes2:
+    build: ./upstream
+    environment: [INSTANCE_NAME=notes2]
+  notes3:
+    build: ./upstream
+    environment: [INSTANCE_NAME=notes3]
